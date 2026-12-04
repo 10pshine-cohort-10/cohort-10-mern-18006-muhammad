@@ -1,16 +1,13 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 
 import User from "../models/user.model.js";
 import OtpChallenge from "../models/otp.model.js";
 import generateToken from "../utils/generateToken.js";
-import config from "../config/config.js";
 import { sendEmail } from "../services/email.services.js";
 import { generateOtp, getOtpHtml } from "../utils/utils.js";
 
-const userModel = User;
-const otpModel = OtpChallenge;
+const MAX_OTP_ATTEMPTS = 5;
 
 const generateOTP = () => {
     return crypto.randomInt(100000, 1000000).toString();
@@ -21,6 +18,7 @@ const createAndSendOTP = async (email, purpose) => {
     const otp = typeof generateOtp === 'function' ? generateOtp() : generateOTP();
 
     // Hash OTP before saving
+    const otp = generateOtp();
     const otpHash = await bcrypt.hash(otp, 10);
 
     // Remove previous challenge for same purpose
@@ -49,7 +47,6 @@ const createAndSendOTP = async (email, purpose) => {
     } catch (error) {
         console.error("OTP email delivery error:", error.message);
         throw error;
-    }
 };
 
 const createAuthResponse = (user) => {
@@ -72,6 +69,7 @@ const createAuthResponse = (user) => {
 export const registerUser = async (req, res) => {
     try {
         const { name, username, email, password } = req.body;
+        const { name, username, email, password } = req.body || {};
         const displayName = (name || username || "").trim();
 
         // Validate required fields
@@ -91,7 +89,6 @@ export const registerUser = async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Check existing account
         const existingUser = await User.findOne({
             email: normalizedEmail,
         });
@@ -103,61 +100,69 @@ export const registerUser = async (req, res) => {
             });
         }
 
-        // Hash password with bcrypt
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        // Create user
         const user = await User.create({
             name: displayName,
             email: normalizedEmail,
             password: hashedPassword,
         });
 
-        // Send email verification OTP
+        let otpDispatch;
         try {
-            await createAndSendOTP(
+            otpDispatch = await createAndSendOTP(
                 normalizedEmail,
                 "email-verification"
             );
-        }
-        catch (emailError) {
+        } catch (emailError) {
             console.error("OTP email delivery failed:", emailError.message);
 
             return res.status(201).json({
                 success: true,
-                message: "Account created, but OTP delivery failed. Please request another OTP.",
+                message:
+                    "Account created, but OTP delivery failed. Please request another OTP.",
                 data: {
                     id: user._id,
                     name: user.name,
+                    username: user.name,
                     email: user.email,
                     isEmailVerified: user.isEmailVerified,
                 },
             });
         }
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: "Account created. Please verify your email with the OTP.",
-            data: {
+            message: otpDispatch.devOtp
+                ? "Account created! Email delivery failed in dev mode — use the development OTP displayed below."
+                : "Account created. Please verify your email with the OTP.",
+            user: {
                 id: user._id,
                 name: user.name,
+                username: user.name,
                 email: user.email,
                 isEmailVerified: user.isEmailVerified,
             },
+            data: {
+                id: user._id,
+                name: user.name,
+                username: user.name,
+                email: user.email,
+                isEmailVerified: user.isEmailVerified,
+            },
+            ...(otpDispatch.devOtp ? { devOtp: otpDispatch.devOtp } : {}),
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
 export const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
         if (!email || !password) {
             return res.status(400).json({
@@ -177,11 +182,7 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        // Compare passwords
-        const isPasswordValid = await bcrypt.compare(
-            password,
-            user.password
-        );
+        const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
             return res.status(401).json({
@@ -206,7 +207,7 @@ export const loginUser = async (req, res) => {
 
         const authData = createAuthResponse(user);
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Login successful",
             token: authData.token,
@@ -214,19 +215,17 @@ export const loginUser = async (req, res) => {
             user: authData.user,
             data: authData,
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
 export const sendEmailOTP = async (req, res) => {
     try {
-        const { email, purpose } = req.body;
+        const { email, purpose = "email-verification" } = req.body || {};
 
         if (!email || !purpose) {
             return res.status(400).json({
@@ -254,7 +253,6 @@ export const sendEmailOTP = async (req, res) => {
             email: normalizedEmail,
         });
 
-        // Generic response for password reset
         if (purpose === "password-reset" && !user) {
             return res.status(200).json({
                 success: true,
@@ -290,26 +288,27 @@ export const sendEmailOTP = async (req, res) => {
             });
         }
 
-        await createAndSendOTP(normalizedEmail, purpose);
+        const otpDispatch = await createAndSendOTP(normalizedEmail, purpose);
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: "OTP sent successfully",
+            message: otpDispatch.devOtp
+                ? "Email delivery failed in dev mode — use the development OTP displayed below."
+                : "OTP sent successfully",
+            ...(otpDispatch.devOtp ? { devOtp: otpDispatch.devOtp } : {}),
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
 export const verifyEmailOTP = async (req, res) => {
     try {
-        const { email, otp } = req.body;
-        const purpose = req.body.purpose || "email-verification";
+        const { email, otp } = req.body || {};
+        const purpose = req.body?.purpose || "email-verification";
 
         if (!email || !otp) {
             return res.status(400).json({
@@ -318,7 +317,8 @@ export const verifyEmailOTP = async (req, res) => {
             });
         }
 
-        if (!/^\d{6}$/.test(otp)) {
+        const trimmedOtp = String(otp).trim();
+        if (!/^\d{6}$/.test(trimmedOtp)) {
             return res.status(400).json({
                 success: false,
                 message: "OTP must contain six digits",
@@ -348,7 +348,16 @@ export const verifyEmailOTP = async (req, res) => {
             });
         }
 
-        if (challenge.attempts >= 5) {
+        const updatedChallenge = await OtpChallenge.findOneAndUpdate(
+            {
+                _id: challenge._id,
+                attempts: { $lt: MAX_OTP_ATTEMPTS },
+            },
+            { $inc: { attempts: 1 } },
+            { new: true }
+        ).select("+otpHash");
+
+        if (!updatedChallenge) {
             await challenge.deleteOne();
 
             return res.status(429).json({
@@ -357,22 +366,18 @@ export const verifyEmailOTP = async (req, res) => {
             });
         }
 
-        // Compare OTP hash
         const isValid = await bcrypt.compare(
-            otp,
-            challenge.otpHash
+            trimmedOtp,
+            updatedChallenge.otpHash
         );
 
         if (!isValid) {
-            challenge.attempts += 1;
-            await challenge.save();
-
             return res.status(400).json({
                 success: false,
                 message: "Invalid OTP",
                 attemptsRemaining: Math.max(
                     0,
-                    5 - challenge.attempts
+                    MAX_OTP_ATTEMPTS - updatedChallenge.attempts
                 ),
             });
         }
@@ -388,10 +393,9 @@ export const verifyEmailOTP = async (req, res) => {
             });
         }
 
-        // Email verification
         if (purpose === "email-verification") {
             if (user.isEmailVerified) {
-                await challenge.deleteOne();
+                await updatedChallenge.deleteOne();
 
                 return res.status(400).json({
                     success: false,
@@ -402,7 +406,7 @@ export const verifyEmailOTP = async (req, res) => {
             user.isEmailVerified = true;
             await user.save();
 
-            await challenge.deleteOne();
+            await updatedChallenge.deleteOne();
 
             return res.status(200).json({
                 success: true,
@@ -410,10 +414,9 @@ export const verifyEmailOTP = async (req, res) => {
             });
         }
 
-        // Password reset: mark OTP as verified
         if (purpose === "password-reset") {
-            challenge.verifiedAt = new Date();
-            await challenge.save();
+            updatedChallenge.verifiedAt = new Date();
+            await updatedChallenge.save();
 
             return res.status(200).json({
                 success: true,
@@ -421,7 +424,6 @@ export const verifyEmailOTP = async (req, res) => {
             });
         }
 
-        // OTP login
         if (purpose === "login") {
             if (!user.isEmailVerified) {
                 return res.status(403).json({
@@ -430,7 +432,7 @@ export const verifyEmailOTP = async (req, res) => {
                 });
             }
 
-            await challenge.deleteOne();
+            await updatedChallenge.deleteOne();
 
             const authData = createAuthResponse(user);
 
@@ -445,20 +447,17 @@ export const verifyEmailOTP = async (req, res) => {
             success: false,
             message: "Unsupported OTP purpose",
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
-
 export const forgotPassword = async (req, res) => {
     try {
-        const { email } = req.body;
+        const { email } = req.body || {};
 
         if (!email) {
             return res.status(400).json({
@@ -473,7 +472,6 @@ export const forgotPassword = async (req, res) => {
             email: normalizedEmail,
         });
 
-        // Do not reveal whether an account exists
         if (!user || !user.isActive) {
             return res.status(200).json({
                 success: true,
@@ -481,28 +479,23 @@ export const forgotPassword = async (req, res) => {
             });
         }
 
-        await createAndSendOTP(
-            normalizedEmail,
-            "password-reset"
-        );
+        await createAndSendOTP(normalizedEmail, "password-reset");
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "If the account exists, an OTP will be sent.",
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
 export const resetPassword = async (req, res) => {
     try {
-        const { email, newPassword } = req.body;
+        const { email, newPassword } = req.body || {};
 
         if (!email || !newPassword) {
             return res.status(400).json({
@@ -520,7 +513,6 @@ export const resetPassword = async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Only an OTP-verified challenge can authorize reset
         const challenge = await OtpChallenge.findOne({
             email: normalizedEmail,
             purpose: "password-reset",
@@ -547,31 +539,25 @@ export const resetPassword = async (req, res) => {
             });
         }
 
-        // Hash new password
         user.password = await bcrypt.hash(newPassword, 12);
-
         await user.save();
-
-        // Remove used challenge
         await challenge.deleteOne();
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Password reset successfully",
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
 export const changePassword = async (req, res) => {
     try {
-        const { currentPassword, newPassword } = req.body;
+        const { currentPassword, newPassword } = req.body || {};
 
         if (!currentPassword || !newPassword) {
             return res.status(400).json({
@@ -594,9 +580,7 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        const user = await User.findById(
-            req.user._id
-        ).select("+password");
+        const user = await User.findById(req.user._id).select("+password");
 
         if (!user) {
             return res.status(404).json({
@@ -618,22 +602,19 @@ export const changePassword = async (req, res) => {
         }
 
         user.password = await bcrypt.hash(newPassword, 12);
-
         await user.save();
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Password changed successfully",
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
-
 
 export const getProfile = async (req, res) => {
     try {
@@ -646,33 +627,33 @@ export const getProfile = async (req, res) => {
             });
         }
 
-        res.status(200).json({
-            success: true,
-            data: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                avatar: user.avatar,
-                isEmailVerified: user.isEmailVerified,
-                preferences: user.preferences,
-                createdAt: user.createdAt,
-            },
-        });
+        const profileData = {
+            id: user._id,
+            name: user.name,
+            username: user.name,
+            email: user.email,
+            avatar: user.avatar,
+            isEmailVerified: user.isEmailVerified,
+            preferences: user.preferences,
+            createdAt: user.createdAt,
+        };
 
+        return res.status(200).json({
+            success: true,
+            user: profileData,
+            data: profileData,
+        });
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
     }
 };
 
-
-
 export const updateProfile = async (req, res) => {
     try {
-        const { name, avatar, preferences } = req.body;
-
+        const { name, avatar, preferences } = req.body || {};
         const updates = {};
 
         if (name !== undefined) {
@@ -732,20 +713,27 @@ export const updateProfile = async (req, res) => {
             }
         );
 
-        res.status(200).json({
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        return res.status(200).json({
             success: true,
             message: "Profile updated successfully",
             data: {
                 id: user._id,
                 name: user.name,
+                username: user.name,
                 email: user.email,
                 avatar: user.avatar,
                 preferences: user.preferences,
             },
         });
-
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message,
         });

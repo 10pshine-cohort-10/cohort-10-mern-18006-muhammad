@@ -1,0 +1,48 @@
+node_modules/
+.env
+Client/node_modules/
+Server/node_modules/
+
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
+.env
+**/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+package.json
+package-lock.json
+
+# Non-authentication / Notes app & workspace files (kept local, excluded from GitHub)
+.coderabbit.yaml
+Client/src/api/client.js
+Client/src/api/notebooks.js
+Client/src/api/notes.js
+Client/src/api/tags.js
+Client/src/components/notes/
+
+Server/PROJECT_CONTEXT.md
+Server/controllers/note.controller.js
+Server/controllers/notebook.controller.js
+Server/controllers/tag.controller.js
+Server/controllers/task.controller.js
+Server/middleware/
+Server/models/folder.model.js
+Server/models/note.model.js
+Server/models/notebook.model.js
+Server/models/tag.model.js
+Server/models/task.model.js
+Server/models/validation.model.js
+Server/routes/note.route.js
+Server/routes/notebook.route.js
+Server/routes/tag.route.js
+Server/routes/task.route.js
+Server/services/file.storage.js
+Server/test/
+Server/utils/generateToken.js

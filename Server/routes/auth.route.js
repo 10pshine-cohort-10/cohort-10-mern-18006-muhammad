@@ -24,9 +24,10 @@ router.post("/register", registerUser);
 // Login with email and password
 router.post("/login", loginUser);
 
-// Send OTP
+// Send / Resend OTP
 router.post("/send-otp", sendEmailOTP);
 router.post("/resend-otp", (req, res, next) => {
+    if (!req.body) req.body = {};
     if (!req.body.purpose) req.body.purpose = "email-verification";
     return sendEmailOTP(req, res, next);
 });
@@ -34,6 +35,7 @@ router.post("/resend-otp", (req, res, next) => {
 // Verify OTP
 router.post("/verify-otp", verifyEmailOTP);
 router.post("/verify-email", (req, res, next) => {
+    if (!req.body) req.body = {};
     if (!req.body.purpose) req.body.purpose = "email-verification";
     return verifyEmailOTP(req, res, next);
 });
@@ -43,7 +45,6 @@ router.post("/forgot-password", forgotPassword);
 
 // Reset password
 router.post("/reset-password", resetPassword);
-
 
 // ===================================
 // PROTECTED AUTHENTICATION ROUTES
@@ -63,11 +64,17 @@ router.put("/change-password", protect, changePassword);
 // Logout
 router.all("/logout", (req, res) => {
     res.clearCookie("token");
+    res.clearCookie("refreshToken");
     res.status(200).json({ success: true, message: "Logged out successfully" });
 });
+
 router.all("/logout-all", (req, res) => {
     res.clearCookie("token");
-    res.status(200).json({ success: true, message: "Logged out from all devices" });
+    res.clearCookie("refreshToken");
+    res.status(200).json({
+        success: true,
+        message: "Logged out from all devices",
+    });
 });
 
 export default router;

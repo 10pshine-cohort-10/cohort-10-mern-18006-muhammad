@@ -18,11 +18,7 @@ const otpSchema = new mongoose.Schema(
 
         purpose: {
             type: String,
-            enum: [
-                "email-verification",
-                "login",
-                "password-reset",
-            ],
+            enum: ["email-verification", "login", "password-reset"],
             required: true,
         },
 
@@ -34,6 +30,7 @@ const otpSchema = new mongoose.Schema(
         expiresAt: {
             type: Date,
             required: true,
+            default: () => new Date(Date.now() + 10 * 60 * 1000),
         },
 
         verifiedAt: {
@@ -47,11 +44,8 @@ const otpSchema = new mongoose.Schema(
 );
 
 // Automatically delete expired OTP documents
-otpSchema.index(
-    { expiresAt: 1 },
-    { expireAfterSeconds: 0 }
-);
+otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const otpModel = mongoose.model("otp", otpSchema)
+const otpModel = mongoose.model("otp", otpSchema);
 
-export default otpModel
+export default otpModel;
