@@ -1,0 +1,41 @@
+node_modules/
+.env
+Client/node_modules/
+Server/node_modules/
+
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
+.env
+**/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Root-level scratch manifest only (keep Client/package.json & Server/package.json tracked)
+/package.json
+/package-lock.json
+
+# Non-authentication / non-notes extra files (kept local, excluded from GitHub)
+.coderabbit.yaml
+Client/src/api/notebooks.js
+Client/src/api/tags.js
+
+Server/PROJECT_CONTEXT.md
+Server/controllers/notebook.controller.js
+Server/controllers/tag.controller.js
+Server/controllers/task.controller.js
+Server/middleware/error.middleware.js
+Server/middleware/validate.middleware.js
+Server/models/folder.model.js
+Server/models/task.model.js
+Server/models/validation.model.js
+Server/routes/notebook.route.js
+Server/routes/tag.route.js
+Server/routes/task.route.js
+Server/services/file.storage.js
+Server/test/
