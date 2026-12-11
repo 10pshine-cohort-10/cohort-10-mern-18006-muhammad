@@ -27,6 +27,7 @@ router.get("/:id", getNoteById);
 
 // Update note
 router.put("/:id", updateNote);
+router.patch("/:id", updateNote);
 
 // Move note to trash
 router.delete("/:id", deleteNote);
