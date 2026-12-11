@@ -16,8 +16,9 @@ node_modules/
 *.log
 npm-debug.log*
 
-package.json
-package-lock.json
+# Root-level scratch manifest only (keep Client/package.json & Server/package.json tracked)
+/package.json
+/package-lock.json
 
 # Non-authentication / Notes app & workspace files (kept local, excluded from GitHub)
 .coderabbit.yaml
@@ -32,7 +33,8 @@ Server/controllers/note.controller.js
 Server/controllers/notebook.controller.js
 Server/controllers/tag.controller.js
 Server/controllers/task.controller.js
-Server/middleware/
+Server/middleware/error.middleware.js
+Server/middleware/validate.middleware.js
 Server/models/folder.model.js
 Server/models/note.model.js
 Server/models/notebook.model.js
@@ -45,4 +47,3 @@ Server/routes/tag.route.js
 Server/routes/task.route.js
 Server/services/file.storage.js
 Server/test/
-Server/utils/generateToken.js

@@ -9,15 +9,7 @@ import { generateOtp, getOtpHtml } from "../utils/utils.js";
 
 const MAX_OTP_ATTEMPTS = 5;
 
-const generateOTP = () => {
-    return crypto.randomInt(100000, 1000000).toString();
-};
-
 const createAndSendOTP = async (email, purpose) => {
-    // Generate six-digit OTP
-    const otp = typeof generateOtp === 'function' ? generateOtp() : generateOTP();
-
-    // Hash OTP before saving
     const otp = generateOtp();
     const otpHash = await bcrypt.hash(otp, 10);
 
@@ -36,17 +28,20 @@ const createAndSendOTP = async (email, purpose) => {
     });
 
     // Send OTP through email
-    try {
-        const html = typeof getOtpHtml === 'function' ? getOtpHtml(otp) : `<p>Your OTP is ${otp}</p>`;
-        await sendEmail(
-            email,
-            `NoteCraft - ${purpose} verification code`,
-            `Your OTP Code is ${otp}`,
-            html
-        );
-    } catch (error) {
-        console.error("OTP email delivery error:", error.message);
-        throw error;
+    const html = getOtpHtml(otp);
+    const emailResult = await sendEmail(
+        email,
+        `AuthFlow - ${purpose} verification code`,
+        `Your OTP Code is ${otp}`,
+        html
+    );
+
+    const devOtp =
+        emailResult?.devFallback && process.env.NODE_ENV !== "production"
+            ? otp
+            : undefined;
+
+    return { emailResult, devOtp };
 };
 
 const createAuthResponse = (user) => {
@@ -68,7 +63,6 @@ const createAuthResponse = (user) => {
 
 export const registerUser = async (req, res) => {
     try {
-        const { name, username, email, password } = req.body;
         const { name, username, email, password } = req.body || {};
         const displayName = (name || username || "").trim();
 
