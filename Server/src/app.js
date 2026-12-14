@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import authRouter from "../routes/auth.route.js";
 import noteRouter from "../routes/note.route.js";
+import notebookRouter from "../routes/notebook.route.js";
 
 const app = express();
 
@@ -35,5 +36,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/notes", noteRouter);
+app.use("/api/folders", notebookRouter);
+app.use("/api/notebooks", notebookRouter);
 
 export default app;

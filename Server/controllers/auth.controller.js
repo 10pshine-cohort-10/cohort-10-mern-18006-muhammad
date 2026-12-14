@@ -147,9 +147,16 @@ export const registerUser = async (req, res) => {
             ...(otpDispatch.devOtp ? { devOtp: otpDispatch.devOtp } : {}),
         });
     } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email already exists",
+            });
+        }
+        console.error("registerUser error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Registration failed. Please try again.",
         });
     }
 };
@@ -210,9 +217,10 @@ export const loginUser = async (req, res) => {
             data: authData,
         });
     } catch (error) {
+        console.error("loginUser error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Login failed. Please try again.",
         });
     }
 };
@@ -292,9 +300,10 @@ export const sendEmailOTP = async (req, res) => {
             ...(otpDispatch.devOtp ? { devOtp: otpDispatch.devOtp } : {}),
         });
     } catch (error) {
+        console.error("sendEmailOTP error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Failed to send OTP. Please try again.",
         });
     }
 };
@@ -442,9 +451,10 @@ export const verifyEmailOTP = async (req, res) => {
             message: "Unsupported OTP purpose",
         });
     } catch (error) {
+        console.error("verifyEmailOTP error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "OTP verification failed. Please try again.",
         });
     }
 };
@@ -480,9 +490,10 @@ export const forgotPassword = async (req, res) => {
             message: "If the account exists, an OTP will be sent.",
         });
     } catch (error) {
+        console.error("forgotPassword error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Failed to process password reset request.",
         });
     }
 };
@@ -542,9 +553,10 @@ export const resetPassword = async (req, res) => {
             message: "Password reset successfully",
         });
     } catch (error) {
+        console.error("resetPassword error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Failed to reset password.",
         });
     }
 };
@@ -603,9 +615,10 @@ export const changePassword = async (req, res) => {
             message: "Password changed successfully",
         });
     } catch (error) {
+        console.error("changePassword error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Failed to change password.",
         });
     }
 };
@@ -638,9 +651,10 @@ export const getProfile = async (req, res) => {
             data: profileData,
         });
     } catch (error) {
+        console.error("getProfile error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Failed to load profile.",
         });
     }
 };
@@ -727,9 +741,10 @@ export const updateProfile = async (req, res) => {
             },
         });
     } catch (error) {
+        console.error("updateProfile error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Failed to update profile.",
         });
     }
 };
