@@ -3,6 +3,7 @@ import { GuestRoute, ProtectedRoute } from '../components/ProtectedRoute';
 import Dashboard from '../pages/Dashboard';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
+import NoteEditor from '../pages/NoteEditor';
 import Register from '../pages/Register';
 import VerifyOtp from '../pages/VerifyOtp';
 
@@ -12,7 +13,11 @@ export const ROUTES = {
   REGISTER: '/register',
   VERIFY_OTP: '/verify-otp',
   DASHBOARD: '/dashboard',
+  NOTE_NEW: '/notes/new',
+  NOTE_EDIT: '/notes/:id',
 };
+
+export const noteEditPath = (id) => `/notes/${id}`;
 
 export default function AppRoutes() {
   return (
@@ -32,6 +37,8 @@ export default function AppRoutes() {
       {/* Authenticated routes */}
       <Route element={<ProtectedRoute />}>
         <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
+        <Route path={ROUTES.NOTE_NEW} element={<NoteEditor />} />
+        <Route path={ROUTES.NOTE_EDIT} element={<NoteEditor />} />
       </Route>
 
       {/* Fallback route */}
@@ -39,4 +46,3 @@ export default function AppRoutes() {
     </Routes>
   );
 }
-

@@ -109,7 +109,7 @@ export default function Dashboard() {
         <div className="auth-bg__orb auth-bg__orb--3" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto space-y-6">
+      <div className="relative z-10 max-w-7xl mx-auto space-y-6">
         <header className="glass-strong rounded-[var(--radius-xl)] px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <Link
