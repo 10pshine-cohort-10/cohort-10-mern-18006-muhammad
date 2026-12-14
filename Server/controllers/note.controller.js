@@ -5,6 +5,7 @@ import Tag from "../models/tag.model.js";
 
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 const ALLOWED_STATUSES = ["active", "archived", "trash"];
+const SAFE_IMAGE_SOURCE_RE = /^(https?:\/\/|\/uploads\/)/i;
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -16,7 +17,35 @@ const sanitizeNoteHtml = (html) => {
         .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, "")
         .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, "")
         .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-        .replace(/javascript:/gi, "");
+        .replace(/javascript:/gi, "")
+        .replace(/<img\b([^>]*)>/gi, (_, attributes) => {
+            const sourceMatch = attributes.match(
+                /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
+            );
+            const altMatch = attributes.match(
+                /\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
+            );
+            const source = (
+                sourceMatch?.[1] ??
+                sourceMatch?.[2] ??
+                sourceMatch?.[3] ??
+                ""
+            ).trim();
+
+            if (!SAFE_IMAGE_SOURCE_RE.test(source)) return "";
+
+            const alt = (
+                altMatch?.[1] ??
+                altMatch?.[2] ??
+                altMatch?.[3] ??
+                ""
+            )
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            return `<img src="${source}" alt="${alt}">`;
+        });
 };
 
 const validateReferences = async (userId, folderOrNotebookId, tags) => {
