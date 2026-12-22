@@ -1,6 +1,7 @@
 
 import jwt from "jsonwebtoken";
 
+import config from "../config/config.js";
 import User from "../models/user.model.js";
 
 export const protect = async (req, res, next) => {
@@ -26,10 +27,7 @@ export const protect = async (req, res, next) => {
         }
 
         // Verify JWT
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET || "notecraft_dev_secret_key_2026"
-        );
+        const decoded = jwt.verify(token, config.JWT_SECRET);
 
         // Find authenticated user
         const user = await User.findById(decoded.id);

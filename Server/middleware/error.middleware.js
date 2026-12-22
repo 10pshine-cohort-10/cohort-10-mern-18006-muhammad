@@ -1,4 +1,6 @@
 
+import logger from "../utils/logger.js";
+
 /**
  * NoteCraft - Global Error Middleware
  */
@@ -72,6 +74,10 @@ export const errorHandler = (
     res,
     next
 ) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
     let err = error;
 
     if (error.code === 11000) {
@@ -94,11 +100,17 @@ export const errorHandler = (
         err = handleJWTExpiredError();
     }
 
-    const statusCode = err.statusCode || 500;
+    const statusCode = err.statusCode || err.status || 500;
 
-    // Log errors for development
-    if (process.env.NODE_ENV !== "production") {
-        console.error("ERROR:", error);
+    const logFields = {
+        method: req.method,
+        path: req.path,
+        statusCode,
+    };
+    if (statusCode >= 500) {
+        logger.error({ ...logFields, err: error }, "Request failed");
+    } else {
+        logger.warn(logFields, "Request rejected");
     }
 
     return res.status(statusCode).json({
