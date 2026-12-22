@@ -36,4 +36,3 @@ Server/models/validation.model.js
 Server/routes/tag.route.js
 Server/routes/task.route.js
 Server/services/file.storage.js
-Server/test/
