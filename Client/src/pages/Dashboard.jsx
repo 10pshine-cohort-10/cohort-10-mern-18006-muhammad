@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
+import NotesSection from '../components/notes/NotesSection';
 import { useAuth } from '../context/AuthContext';
 
 export default function Dashboard() {
@@ -18,6 +19,11 @@ export default function Dashboard() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState('');
+
+  const handleAuthFailure = useCallback(() => {
+    clearSession();
+    navigate('/login', { replace: true });
+  }, [clearSession, navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +47,11 @@ export default function Dashboard() {
           await fetchMe(newToken);
         } catch (refreshErr) {
           if (!cancelled) {
-            if (refreshErr.status === 401 || refreshErr.status === 403) {
+            if (
+              refreshErr.status === 401 ||
+              refreshErr.status === 403 ||
+              refreshErr.status === 404
+            ) {
               clearSession();
               navigate('/login', { replace: true });
             } else {
@@ -91,20 +101,6 @@ export default function Dashboard() {
     }
   };
 
-  const handleRefreshToken = async () => {
-    setActionLoading('refresh');
-    setError('');
-    setSuccess('');
-    try {
-      await refreshAccessToken();
-      setSuccess('Access token refreshed successfully.');
-    } catch (err) {
-      setError(err.message || 'Failed to refresh token');
-    } finally {
-      setActionLoading('');
-    }
-  };
-
   return (
     <div className="relative min-h-screen p-4 sm:p-8">
       <div className="auth-bg" aria-hidden="true">
@@ -113,90 +109,55 @@ export default function Dashboard() {
         <div className="auth-bg__orb auth-bg__orb--3" />
       </div>
 
-      <div className="relative z-10 max-w-3xl mx-auto">
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className="relative z-10 max-w-6xl mx-auto space-y-6">
+        <header className="glass-strong rounded-[var(--radius-xl)] px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <Link
               to="/"
               className="text-xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent"
             >
-              AuthFlow
+              NoteCraft
             </Link>
-            <p className="text-[var(--text-muted)] text-sm mt-1">
-              Protected dashboard
-            </p>
-          </div>
-          <Link to="/" className="auth-link text-sm">
-            Home
-          </Link>
-        </header>
-
-        <div className="glass-strong rounded-[var(--radius-2xl)] p-8 sm:p-10 space-y-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold mb-2">
-              Your Profile
-            </h1>
-            <p className="text-[var(--text-secondary)]">
-              You are authenticated. Data loaded from the backend.
+            <p className="text-[var(--text-muted)] text-xs sm:text-sm mt-0.5">
+              {user
+                ? `Signed in as ${user.username || user.name} (${user.email})`
+                : 'Protected workspace'}
             </p>
           </div>
 
-          <Alert type="error" message={error} />
-          <Alert type="success" message={success} />
-
-          {loading ? (
-            <div className="glass rounded-[var(--radius-lg)] p-8 text-center text-[var(--text-muted)]">
-              Loading profile...
-            </div>
-          ) : (
-            <div className="glass rounded-[var(--radius-lg)] p-6 sm:p-8 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                <span className="text-sm uppercase tracking-wider text-[var(--text-muted)] w-28 font-semibold">
-                  Username
-                </span>
-                <span className="text-lg font-medium">
-                  {user?.username || '—'}
-                </span>
-              </div>
-              <div className="h-px bg-[var(--glass-border)]" />
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                <span className="text-sm uppercase tracking-wider text-[var(--text-muted)] w-28 font-semibold">
-                  Email
-                </span>
-                <span className="text-lg font-medium">
-                  {user?.email || '—'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
+              size="sm"
               variant="outline"
-              disabled={actionLoading !== ''}
-              onClick={handleRefreshToken}
-            >
-              {actionLoading === 'refresh' ? 'Refreshing...' : 'Refresh Token'}
-            </Button>
-            <Button
-              variant="outline"
+              fullWidth={false}
               disabled={actionLoading !== ''}
               onClick={handleLogout}
             >
               {actionLoading === 'logout' ? 'Logging out...' : 'Logout'}
             </Button>
-            <div className="sm:col-span-2">
-              <Button
-                disabled={actionLoading !== ''}
-                onClick={handleLogoutAll}
-              >
-                {actionLoading === 'logoutAll'
-                  ? 'Logging out...'
-                  : 'Logout from All Devices'}
-              </Button>
-            </div>
+            <Button
+              size="sm"
+              fullWidth={false}
+              disabled={actionLoading !== ''}
+              onClick={handleLogoutAll}
+            >
+              {actionLoading === 'logoutAll'
+                ? 'Logging out...'
+                : 'Logout All Devices'}
+            </Button>
           </div>
-        </div>
+        </header>
+
+        <Alert type="error" message={error} />
+        <Alert type="success" message={success} />
+
+        {loading ? (
+          <div className="glass-strong rounded-[var(--radius-2xl)] p-10 text-center text-[var(--text-muted)]">
+            Loading your workspace...
+          </div>
+        ) : user ? (
+          <NotesSection onAuthError={handleAuthFailure} />
+        ) : null}
       </div>
     </div>
   );
