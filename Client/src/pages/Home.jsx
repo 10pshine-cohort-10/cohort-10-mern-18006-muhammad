@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Button from '../components/Button';
+import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
@@ -15,15 +16,18 @@ export default function Home() {
 
       <div className="relative z-10 w-full max-w-2xl text-center">
         <div className="glass-strong rounded-[var(--radius-2xl)] p-10 sm:p-14">
-          <p className="text-sm uppercase tracking-[0.2em] text-[var(--color-accent)] mb-4">
-            Secure Authentication
+          <div className="mb-8 flex justify-end">
+            <ThemeToggle />
+          </div>
+          <p className="text-sm uppercase tracking-[0.2em] text-[var(--color-primary)] mb-4">
+            A calmer place to think
           </p>
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-indigo-200 via-purple-200 to-cyan-200 bg-clip-text text-transparent">
-            Welcome to AuthFlow
+          <h1 className="text-4xl sm:text-5xl font-bold mb-4 text-[var(--text-primary)]">
+            Your ideas, all in one place.
           </h1>
           <p className="text-[var(--text-secondary)] text-base sm:text-lg mb-10 max-w-lg mx-auto">
-            Register, verify your email with OTP, and sign in to access your
-            protected dashboard — all with a modern glass UI.
+            Save the thoughts you want to keep, organize them into folders, and
+            find them whenever you need them.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -34,7 +38,7 @@ export default function Home() {
             ) : (
               <>
                 <Link to="/register" className="flex-1 max-w-xs mx-auto sm:mx-0">
-                  <Button type="button">Get Started</Button>
+                  <Button type="button">Create your account</Button>
                 </Link>
                 <Link to="/login" className="flex-1 max-w-xs mx-auto sm:mx-0">
                   <Button type="button" variant="outline">
@@ -54,9 +58,6 @@ export default function Home() {
               <>
                 <Link to="/register" className="auth-link">
                   Create account
-                </Link>
-                <Link to="/verify-otp" className="auth-link">
-                  Verify email OTP
                 </Link>
                 <Link to="/login" className="auth-link">
                   Sign in
