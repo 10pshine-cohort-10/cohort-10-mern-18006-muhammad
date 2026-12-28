@@ -40,20 +40,6 @@ export function login({ email, password }) {
   });
 }
 
-export function verifyEmail({ email, otp }) {
-  return request('/verify-email', {
-    method: 'POST',
-    body: JSON.stringify({ email, otp }),
-  });
-}
-
-export function resendOtp({ email }) {
-  return request('/resend-otp', {
-    method: 'POST',
-    body: JSON.stringify({ email }),
-  });
-}
-
 export function getMe(accessToken) {
   return request('/get-me', {
     method: 'GET',
