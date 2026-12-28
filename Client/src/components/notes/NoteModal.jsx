@@ -4,9 +4,9 @@ import Button from '../Button';
 
 const NOTE_COLORS = [
   '#FFFFFF',
-  '#6366F1',
-  '#A855F7',
-  '#22D3EE',
+  '#16835D',
+  '#247E68',
+  '#48A889',
   '#34D399',
   '#FBBF24',
   '#F97316',

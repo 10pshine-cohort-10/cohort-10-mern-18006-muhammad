@@ -25,8 +25,8 @@ function ToolbarButton({ active, disabled, onClick, title, children }) {
       }}
       className={`px-2.5 py-1 rounded-[var(--radius-sm)] text-xs border transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
         active
-          ? 'bg-indigo-500/40 text-white border-indigo-400/70'
-          : 'text-[var(--text-secondary)] border-white/10 hover:text-white hover:bg-white/15'
+          ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+          : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--glass-border-strong)] hover:text-[var(--text-primary)] hover:border-[var(--color-primary)]'
       }`}
     >
       {children}
@@ -100,7 +100,7 @@ function TiptapToolbar({ onImageSelected, imageUploading }) {
   };
 
   return (
-    <div className="border-b border-white/15 bg-white/5 px-3 py-2.5 space-y-2">
+    <div className="border-b border-[var(--glass-border)] bg-[var(--surface-muted)] px-3 py-2.5 space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
         {/* History */}
         <ToolbarButton
@@ -118,7 +118,7 @@ function TiptapToolbar({ onImageSelected, imageUploading }) {
           ↻ Redo
         </ToolbarButton>
 
-        <span className="h-4 w-px bg-white/15 mx-0.5" aria-hidden="true" />
+        <span className="h-4 w-px bg-[var(--glass-border-strong)] mx-0.5" aria-hidden="true" />
 
         {/* Headings & Paragraph */}
         <ToolbarButton
@@ -150,7 +150,7 @@ function TiptapToolbar({ onImageSelected, imageUploading }) {
           H3
         </ToolbarButton>
 
-        <span className="h-4 w-px bg-white/15 mx-0.5" aria-hidden="true" />
+        <span className="h-4 w-px bg-[var(--glass-border-strong)] mx-0.5" aria-hidden="true" />
 
         {/* Inline marks */}
         <ToolbarButton
@@ -196,7 +196,7 @@ function TiptapToolbar({ onImageSelected, imageUploading }) {
           🔗 Link
         </ToolbarButton>
 
-        <span className="h-4 w-px bg-white/15 mx-0.5" aria-hidden="true" />
+        <span className="h-4 w-px bg-[var(--glass-border-strong)] mx-0.5" aria-hidden="true" />
 
         {/* Lists & Blocks */}
         <ToolbarButton
@@ -259,7 +259,7 @@ function TiptapToolbar({ onImageSelected, imageUploading }) {
           }}
         />
 
-        <span className="h-4 w-px bg-white/15 mx-0.5" aria-hidden="true" />
+        <span className="h-4 w-px bg-[var(--glass-border-strong)] mx-0.5" aria-hidden="true" />
 
         {/* Clear formatting */}
         <ToolbarButton
@@ -337,14 +337,14 @@ function EditorStatusBar() {
   if (!editor || !editorState) return null;
 
   return (
-    <div className="border-t border-white/10 bg-black/20">
+    <div className="border-t border-[var(--glass-border)] bg-[var(--surface-muted)]">
       <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
         <div className="flex items-center gap-3">
           <span>Tiptap StarterKit · Headless Editor</span>
           <button
             type="button"
             onClick={() => setShowJsonPreview((prev) => !prev)}
-            className="text-[var(--text-link)] hover:text-white cursor-pointer underline"
+            className="text-[var(--text-link)] hover:text-[var(--text-primary)] cursor-pointer underline bg-transparent border-0 p-0"
           >
             {showJsonPreview ? 'Hide JSON' : 'Inspect JSON'}
           </button>
@@ -356,7 +356,7 @@ function EditorStatusBar() {
       </div>
 
       {showJsonPreview && (
-        <pre className="px-4 py-3 text-xs text-indigo-200 bg-black/35 border-t border-white/10 max-h-48 overflow-auto">
+        <pre className="px-4 py-3 text-xs text-[var(--text-primary)] bg-[var(--surface)] border-t border-[var(--glass-border)] max-h-48 overflow-auto">
           {JSON.stringify(editorState.currentContent, null, 2)}
         </pre>
       )}
@@ -454,7 +454,7 @@ export default function Tiptap({
           <>
             <BubbleMenu
               editor={editor}
-              className="glass-strong rounded-[var(--radius-md)] p-1.5 flex items-center gap-1 bg-[#17153b]/95"
+              className="rounded-[var(--radius-md)] p-1.5 flex items-center gap-1 bg-[var(--surface)] border border-[var(--glass-border-strong)] shadow-lg"
             >
               <ToolbarButton
                 title="Bold"
@@ -504,7 +504,7 @@ export default function Tiptap({
 
             <FloatingMenu
               editor={editor}
-              className="glass-strong rounded-[var(--radius-md)] p-1.5 flex flex-wrap items-center gap-1 bg-[#17153b]/95"
+              className="rounded-[var(--radius-md)] p-1.5 flex flex-wrap items-center gap-1 bg-[var(--surface)] border border-[var(--glass-border-strong)] shadow-lg"
             >
               <ToolbarButton
                 title="Heading 1"

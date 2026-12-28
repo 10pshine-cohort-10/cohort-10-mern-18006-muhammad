@@ -8,9 +8,9 @@ import * as notesApi from '../../api/notes';
 import { ROUTES, noteEditPath } from '../../routes/AppRoutes';
 
 const FOLDER_COLORS = [
-  '#6366F1',
-  '#A855F7',
-  '#22D3EE',
+  '#16835D',
+  '#247E68',
+  '#48A889',
   '#34D399',
   '#FBBF24',
   '#F97316',
@@ -41,7 +41,7 @@ export default function NotesSection({ onAuthError }) {
 
   const [showFolderForm, setShowFolderForm] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
-  const [newFolderColor, setNewFolderColor] = useState('#6366F1');
+  const [newFolderColor, setNewFolderColor] = useState('#16835D');
   const [creatingFolder, setCreatingFolder] = useState(false);
 
   const loadMeta = useCallback(async () => {
@@ -180,14 +180,14 @@ export default function NotesSection({ onAuthError }) {
   const regularNotes = splitPinned ? notes.filter((n) => !n.isPinned) : notes;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 items-start">
+    <div className="notes-section">
       {/* Left Sidebar: Views & Folders */}
-      <aside className="glass-strong rounded-[var(--radius-2xl)] p-5 w-full lg:w-68 shrink-0 space-y-6">
+      <aside className="notes-filters">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] px-2 mb-2">
             Views
           </p>
-          <ul className="space-y-1">
+          <ul className="notes-filter-list">
             {viewItems.map((item) => {
               const selected = activeView === item.id && !selectedFolderId;
               return (
@@ -200,7 +200,7 @@ export default function NotesSection({ onAuthError }) {
                     }}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-[var(--radius-md)] text-sm cursor-pointer transition ${
                       selected
-                        ? 'bg-indigo-500/25 text-white border border-indigo-400/40'
+                        ? 'bg-[var(--color-primary)] text-white border border-[var(--color-primary)]'
                         : 'text-[var(--text-secondary)] hover:bg-white/5 border border-transparent'
                     }`}
                   >
@@ -223,7 +223,7 @@ export default function NotesSection({ onAuthError }) {
             <button
               type="button"
               onClick={() => setShowFolderForm((prev) => !prev)}
-              className="text-xs text-[var(--text-link)] hover:text-white cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/10"
+              className="text-xs text-[var(--text-link)] hover:text-[var(--color-primary-dark)] cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/10"
             >
               {showFolderForm ? 'Close' : '+ New'}
             </button>
@@ -232,7 +232,7 @@ export default function NotesSection({ onAuthError }) {
           {showFolderForm && (
             <form
               onSubmit={handleCreateFolder}
-              className="mb-3 space-y-2 p-2.5 rounded-[var(--radius-md)] bg-white/5 border border-white/10"
+              className="mb-3 space-y-2 p-2.5 rounded-[var(--radius-md)] bg-[var(--surface-muted)] border border-[var(--glass-border)]"
             >
               <input
                 type="text"
@@ -252,8 +252,8 @@ export default function NotesSection({ onAuthError }) {
                       onClick={() => setNewFolderColor(c)}
                       className={`w-4 h-4 rounded-full cursor-pointer border ${
                         newFolderColor === c
-                          ? 'border-white scale-110'
-                          : 'border-transparent opacity-70'
+                          ? 'border-emerald-900 scale-110'
+                          : 'border-slate-200 opacity-70'
                       }`}
                       style={{ backgroundColor: c }}
                       aria-label={`Folder color ${c}`}
@@ -271,7 +271,7 @@ export default function NotesSection({ onAuthError }) {
             </form>
           )}
 
-          <ul className="space-y-1 max-h-56 overflow-y-auto pr-1">
+          <ul className="notes-filter-list notes-folder-list">
             <li>
               <button
                 type="button"
@@ -283,7 +283,7 @@ export default function NotesSection({ onAuthError }) {
                 }}
                 className={`w-full text-left px-3 py-1.5 rounded-[var(--radius-md)] text-sm cursor-pointer transition ${
                   selectedFolderId === 'none'
-                    ? 'bg-indigo-500/25 text-white border border-indigo-400/40'
+                    ? 'bg-[var(--color-primary)] text-white border border-[var(--color-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-white/5 border border-transparent'
                 }`}
               >
@@ -297,7 +297,7 @@ export default function NotesSection({ onAuthError }) {
                   key={folder._id}
                   className={`group flex items-center justify-between rounded-[var(--radius-md)] px-2.5 py-1.5 text-sm transition ${
                     selected
-                      ? 'bg-indigo-500/25 text-white border border-indigo-400/40'
+                      ? 'bg-[var(--color-primary)] text-white border border-[var(--color-primary)]'
                       : 'text-[var(--text-secondary)] hover:bg-white/5 border border-transparent'
                   }`}
                 >
@@ -338,7 +338,7 @@ export default function NotesSection({ onAuthError }) {
       </aside>
 
       {/* Main Notes Workspace */}
-      <section className="flex-1 w-full glass-strong rounded-[var(--radius-2xl)] p-6 sm:p-8 space-y-6">
+      <section className="notes-workspace">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl sm:text-2xl font-semibold">
@@ -428,7 +428,7 @@ export default function NotesSection({ onAuthError }) {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Pinned Notes
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="notes-grid">
                   {pinnedNotes.map((note) => (
                     <NoteCard
                       key={note._id}
@@ -489,7 +489,7 @@ export default function NotesSection({ onAuthError }) {
                     Other Notes
                   </h3>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="notes-grid">
                   {regularNotes.map((note) => (
                     <NoteCard
                       key={note._id}
