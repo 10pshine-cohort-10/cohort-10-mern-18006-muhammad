@@ -186,3 +186,122 @@ body {
   color: var(--color-primary-light);
   text-decoration: underline;
 }
+
+/* Rich text editor and note preview typography */
+.rich-editor-content:empty::before {
+  content: attr(data-placeholder);
+  color: var(--input-placeholder);
+  pointer-events: none;
+}
+
+.rich-editor-content h1,
+.rich-preview h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.4rem 0;
+}
+
+.rich-editor-content h2,
+.rich-preview h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.35rem 0;
+}
+
+.rich-editor-content h3,
+.rich-preview h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+.rich-editor-content p,
+.rich-preview p {
+  margin: 0.25rem 0;
+}
+
+.rich-editor-content ul,
+.rich-preview ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+  margin: 0.35rem 0;
+}
+
+.rich-editor-content ol,
+.rich-preview ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+  margin: 0.35rem 0;
+}
+
+.rich-editor-content blockquote,
+.rich-preview blockquote {
+  border-left: 3px solid var(--color-primary-light);
+  padding-left: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0.4rem 0;
+}
+
+.rich-editor-content code,
+.rich-preview code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+
+.rich-editor-content pre,
+.rich-preview pre {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.rich-editor-content pre code,
+.rich-preview pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.85em;
+}
+
+.rich-editor-content hr,
+.rich-preview hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  margin: 0.75rem 0;
+}
+
+.rich-editor-content a,
+.rich-preview a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.rich-editor-content img,
+.rich-preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border-radius: 0.75rem;
+}
+
+.rich-preview img {
+  max-height: 7rem;
+  object-fit: cover;
+}
+
+.tiptap:focus {
+  outline: none;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--input-placeholder);
+  pointer-events: none;
+  height: 0;
+}
