@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as foldersApi from '../../src/api/folders';
 import * as notesApi from '../../src/api/notes';
 import NoteEditor from '../../src/pages/NoteEditor';
+import { AuthProvider } from '../../src/context/AuthContext';
 
 jest.mock('../../src/api/folders', () => ({
   getFolders: jest.fn(),
@@ -31,11 +32,13 @@ jest.mock('../../src/components/textEditor/Tiptap', () => ({
 function renderEditor(path) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/notes/new" element={<NoteEditor />} />
-        <Route path="/notes/:id" element={<NoteEditor />} />
-        <Route path="/dashboard" element={<p>Notes dashboard</p>} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/notes/new" element={<NoteEditor />} />
+          <Route path="/notes/:id" element={<NoteEditor />} />
+          <Route path="/dashboard" element={<p>Notes dashboard</p>} />
+        </Routes>
+      </AuthProvider>
     </MemoryRouter>
   );
 }
@@ -68,9 +71,9 @@ describe('note editor', () => {
     await user.type(await screen.findByLabelText('Note Title'), 'Release plan');
     await user.type(screen.getByLabelText('Editor content'), 'Ready for review');
     await user.click(screen.getByLabelText('Pin important note'));
-    await user.click(screen.getByRole('button', { name: 'Create Note' }));
+    await user.click(screen.getByRole('button', { name: 'Save note' }));
 
-    expect(await screen.findByText('Edit Note')).toBeInTheDocument();
+    expect(await screen.findByText('Edit note')).toBeInTheDocument();
     expect(notesApi.getNoteById).toHaveBeenCalledWith('note-1');
     expect(notesApi.createNote).toHaveBeenCalledWith({
       title: 'Release plan',
@@ -100,7 +103,7 @@ describe('note editor', () => {
     expect(titleInput).toHaveValue('Draft');
     await user.clear(titleInput);
     await user.type(titleInput, 'Final draft');
-    await user.click(screen.getByRole('button', { name: 'Save Note' }));
+    await user.click(screen.getByRole('button', { name: 'Save note' }));
 
     expect(await screen.findByText('Note saved.')).toBeInTheDocument();
     expect(notesApi.updateNote).toHaveBeenCalledWith('note-2', {
@@ -118,7 +121,7 @@ describe('note editor', () => {
     renderEditor('/notes/new');
 
     await user.type(await screen.findByLabelText('Note Title'), 'Unsaved');
-    await user.click(screen.getByRole('button', { name: 'Create Note' }));
+    await user.click(screen.getByRole('button', { name: 'Save note' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Server rejected note'
