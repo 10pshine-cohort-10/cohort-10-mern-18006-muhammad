@@ -8,6 +8,7 @@ export default function FormInput({
   required = false,
   autoComplete,
   maxLength,
+  disabled = false,
 }) {
   return (
     <div className="space-y-2">
@@ -26,6 +27,7 @@ export default function FormInput({
         required={required}
         autoComplete={autoComplete}
         maxLength={maxLength}
+        disabled={disabled}
         className="glass-input w-full rounded-[var(--radius-md)] px-4 py-3 text-sm sm:text-base"
       />
     </div>

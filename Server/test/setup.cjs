@@ -1,0 +1,12 @@
+process.env.NODE_ENV = "test";
+process.env.LOG_LEVEL = "fatal";
+process.env.MONGODB_URI = "mongodb://127.0.0.1:27017/notecraft_test";
+process.env.JWT_SECRET = "unit-test-secret-not-for-production";
+process.env.EMAIL_USER = "";
+process.env.EMAIL_PASS = "";
+process.env.EMAIL_FROM = "";
+process.env.GOOGLE_USER = "";
+process.env.GOOGLE_APP_PASSWORD = "";
+process.env.GOOGLE_CLIENT_ID = "";
+process.env.GOOGLE_CLIENT_SECRET = "";
+process.env.GOOGLE_REFRESH_TOKEN = "";

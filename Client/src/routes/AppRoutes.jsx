@@ -4,15 +4,17 @@ import Dashboard from '../pages/Dashboard';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
 import NoteEditor from '../pages/NoteEditor';
+import Profile from '../pages/Profile';
 import Register from '../pages/Register';
-import VerifyOtp from '../pages/VerifyOtp';
+import TaskBoard from '../pages/TaskBoard';
 
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
-  VERIFY_OTP: '/verify-otp',
   DASHBOARD: '/dashboard',
+  PROFILE: '/profile',
+  TASKS: '/tasks',
   NOTE_NEW: '/notes/new',
   NOTE_EDIT: '/notes/:id',
 };
@@ -31,12 +33,11 @@ export default function AppRoutes() {
         <Route path={ROUTES.REGISTER} element={<Register />} />
       </Route>
 
-      {/* Email OTP verification route */}
-      <Route path={ROUTES.VERIFY_OTP} element={<VerifyOtp />} />
-
       {/* Authenticated routes */}
       <Route element={<ProtectedRoute />}>
         <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
+        <Route path={ROUTES.PROFILE} element={<Profile />} />
+        <Route path={ROUTES.TASKS} element={<TaskBoard />} />
         <Route path={ROUTES.NOTE_NEW} element={<NoteEditor />} />
         <Route path={ROUTES.NOTE_EDIT} element={<NoteEditor />} />
       </Route>

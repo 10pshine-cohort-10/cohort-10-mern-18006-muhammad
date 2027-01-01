@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import config from "../config/config.js";
+import logger from "../utils/logger.js";
 
 let transporter = null;
 
@@ -72,12 +73,10 @@ export const sendEmail = async (to, subject, text, html) => {
         validEmailUser || config.GOOGLE_USER || "no-reply@notecraft.io";
 
     if (!currentTransporter) {
-        console.log(`\n========================================`);
-        console.log(`[EMAIL SERVICE] SMTP Credentials not configured in .env`);
-        console.log(`To: ${to}`);
-        console.log(`Subject: ${subject}`);
-        console.log(`Content: ${text}`);
-        console.log(`========================================\n`);
+        logger.warn(
+            { subject },
+            "Email was simulated because SMTP credentials are not configured"
+        );
         return {
             devFallback: true,
             messageId: "simulated_dev_email_" + Date.now(),
@@ -92,23 +91,21 @@ export const sendEmail = async (to, subject, text, html) => {
             text,
             html,
         });
-        console.log("Email dispatched successfully: %s", info.messageId);
+        logger.info(
+            { messageId: info.messageId },
+            "Email dispatched successfully"
+        );
         return info;
     } catch (error) {
         if (process.env.NODE_ENV === "production") {
-            console.error("Error sending email:", error);
+            logger.error({ err: error }, "Email delivery failed");
             throw error;
         }
 
-        console.warn(
-            `[EMAIL WARNING] Could not send email via SMTP (${error.message}).`
+        logger.warn(
+            { err: error, subject },
+            "Email delivery failed; using development fallback"
         );
-        console.log(`\n========================================`);
-        console.log(`[EMAIL SERVICE FALLBACK - OTP VISIBILITY]`);
-        console.log(`To: ${to}`);
-        console.log(`Subject: ${subject}`);
-        console.log(`Content: ${text}`);
-        console.log(`========================================\n`);
         return {
             devFallback: true,
             messageId: "fallback_logged_email_" + Date.now(),
