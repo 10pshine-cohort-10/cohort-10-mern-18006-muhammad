@@ -23,15 +23,14 @@ jest.mock('../../src/pages/Profile', () => ({
   __esModule: true,
   default: () => 'Profile route',
 }));
+jest.mock('../../src/pages/TaskBoard', () => ({
+  __esModule: true,
+  default: () => 'Task board route',
+}));
 jest.mock('../../src/pages/Register', () => ({
   __esModule: true,
   default: () => 'Register route',
 }));
-jest.mock('../../src/pages/VerifyOtp', () => ({
-  __esModule: true,
-  default: () => 'OTP route',
-}));
-
 function renderAppRoute(path, authenticated = false) {
   if (authenticated) {
     localStorage.setItem('accessToken', 'route-test-token');
@@ -51,7 +50,6 @@ describe('application route table', () => {
     ['/', 'Home route'],
     ['/login', 'Login route'],
     ['/register', 'Register route'],
-    ['/verify-otp', 'OTP route'],
   ])('renders public or guest route %s', (path, label) => {
     renderAppRoute(path);
 
@@ -61,6 +59,7 @@ describe('application route table', () => {
   it.each([
     ['/dashboard', 'Dashboard route'],
     ['/profile', 'Profile route'],
+    ['/tasks', 'Task board route'],
     ['/notes/new', 'Note editor route'],
     ['/notes/64b000000000000000000002', 'Note editor route'],
   ])('renders protected route %s for an authenticated user', (path, label) => {
@@ -80,6 +79,12 @@ describe('application route table', () => {
 
   it('redirects unknown routes to the public home page', () => {
     renderAppRoute('/route-that-does-not-exist');
+
+    expect(screen.getByText('Home route')).toBeInTheDocument();
+  });
+
+  it('does not expose the removed OTP verification page', () => {
+    renderAppRoute('/verify-otp');
 
     expect(screen.getByText('Home route')).toBeInTheDocument();
   });

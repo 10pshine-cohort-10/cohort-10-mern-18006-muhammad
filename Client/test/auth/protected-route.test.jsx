@@ -3,6 +3,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../../src/context/AuthContext';
 import { GuestRoute, ProtectedRoute } from '../../src/components/ProtectedRoute';
 
+
+
 function renderProtectedRoute(path = '/private') {
   return render(
     <MemoryRouter initialEntries={[path]}>

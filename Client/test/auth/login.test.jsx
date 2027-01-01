@@ -1,13 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Login from '../../src/pages/Login';
 import { AuthProvider } from '../../src/context/AuthContext';
-
-function VerificationProbe() {
-  const location = useLocation();
-  return <p>Verify account for: {location.state?.email}</p>;
-}
 
 function renderLogin() {
   return render(
@@ -16,7 +11,6 @@ function renderLogin() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={<p>Dashboard loaded</p>} />
-          <Route path="/verify-otp" element={<VerificationProbe />} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>
@@ -78,7 +72,7 @@ describe('login page', () => {
     expect(screen.queryByText('Dashboard loaded')).not.toBeInTheDocument();
   });
 
-  it('routes unverified accounts to OTP verification with their email', async () => {
+  it('shows an authentication error without navigating to removed OTP verification', async () => {
     global.fetch.mockResolvedValue({
       ok: false,
       status: 403,
@@ -96,11 +90,10 @@ describe('login page', () => {
     });
     fireEvent.submit(screen.getByRole('button', { name: 'Sign In' }).closest('form'));
 
-    expect(
-      await screen.findByText('Verify account for: pending@example.com')
-    ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(sessionStorage.getItem('pendingEmail')).toBe('pending@example.com')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Please verify your email before logging in'
     );
+    expect(screen.queryByText(/Verify account for/)).not.toBeInTheDocument();
+    expect(localStorage.getItem('accessToken')).toBeNull();
   });
 });
