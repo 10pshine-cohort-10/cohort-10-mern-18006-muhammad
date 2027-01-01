@@ -14,6 +14,7 @@ jest.mock('../../src/api/folders', () => ({
 jest.mock('../../src/api/notes', () => ({
   getNoteStats: jest.fn(),
   getNotes: jest.fn(),
+  updateNote: jest.fn(),
   togglePinNote: jest.fn(),
   toggleArchiveNote: jest.fn(),
   moveNoteToFolder: jest.fn(),
