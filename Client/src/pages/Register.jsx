@@ -14,14 +14,11 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setSuccess('');
-
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -35,13 +32,8 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const data = await register({ username, email, password });
-      setSuccess(data.message || 'Registration successful! Check your email for OTP.');
-      setTimeout(() => {
-        navigate('/verify-otp', {
-          state: { email: email.trim(), devOtp: data.devOtp },
-        });
-      }, 1200);
+      await register({ username: username.trim(), email: email.trim(), password });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.message || 'Registration failed');
     } finally {
@@ -52,18 +44,16 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create account"
-      subtitle="Register and verify your email with OTP"
+      subtitle="Create your account and start collecting your thoughts."
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <Alert type="error" message={error} />
-        <Alert type="success" message={success} />
-
         <FormInput
           label="Username"
           id="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="johndoe"
+          placeholder="Enter your username"
           required
           autoComplete="username"
         />
@@ -102,7 +92,7 @@ export default function Register() {
         />
 
         <Button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Create Account'}
+          {loading ? 'Creating account...' : 'Create account'}
         </Button>
 
         <p className="text-center text-sm text-[var(--text-muted)]">

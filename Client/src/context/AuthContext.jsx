@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import * as authApi from '../api/auth';
+import * as profileApi from '../api/profile';
 
 const AuthContext = createContext(null);
 
 const TOKEN_KEY = 'accessToken';
-const PENDING_EMAIL_KEY = 'pendingEmail';
-
 export function AuthProvider({ children }) {
   const [accessToken, setAccessToken] = useState(
     () => localStorage.getItem(TOKEN_KEY) || null
@@ -23,18 +22,6 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const setPendingEmail = useCallback((email) => {
-    if (email) {
-      sessionStorage.setItem(PENDING_EMAIL_KEY, email);
-    } else {
-      sessionStorage.removeItem(PENDING_EMAIL_KEY);
-    }
-  }, []);
-
-  const getPendingEmail = useCallback(() => {
-    return sessionStorage.getItem(PENDING_EMAIL_KEY) || '';
-  }, []);
-
   const login = useCallback(
     async (credentials) => {
       const data = await authApi.login(credentials);
@@ -48,25 +35,12 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async (payload) => {
       const data = await authApi.register(payload);
-      setPendingEmail(payload.email);
+      saveToken(data.accessToken);
+      setUser(data.user);
       return data;
     },
-    [setPendingEmail]
+    [saveToken]
   );
-
-  const verifyEmail = useCallback(async (payload) => {
-    const data = await authApi.verifyEmail(payload);
-    setPendingEmail(null);
-    return data;
-  }, [setPendingEmail]);
-
-  const resendOtp = useCallback(async (payload) => {
-    const data = await authApi.resendOtp(payload);
-    if (payload?.email) {
-      setPendingEmail(payload.email);
-    }
-    return data;
-  }, [setPendingEmail]);
 
   const clearSession = useCallback(() => {
     saveToken(null);
@@ -83,6 +57,13 @@ export function AuthProvider({ children }) {
     },
     []
   );
+
+  const updateProfile = useCallback(async (payload) => {
+    const data = await profileApi.updateProfile(payload);
+    const updatedUser = data.user || data.data;
+    if (updatedUser) setUser(updatedUser);
+    return updatedUser;
+  }, []);
 
   const refreshAccessToken = useCallback(async () => {
     const data = await authApi.refreshToken();
@@ -118,15 +99,12 @@ export function AuthProvider({ children }) {
       setLoading,
       login,
       register,
-      verifyEmail,
-      resendOtp,
       fetchMe,
+      updateProfile,
       refreshAccessToken,
       clearSession,
       logout,
       logoutAll,
-      setPendingEmail,
-      getPendingEmail,
       isAuthenticated: Boolean(accessToken),
     }),
     [
@@ -135,15 +113,12 @@ export function AuthProvider({ children }) {
       loading,
       login,
       register,
-      verifyEmail,
-      resendOtp,
       fetchMe,
+      updateProfile,
       refreshAccessToken,
       clearSession,
       logout,
       logoutAll,
-      setPendingEmail,
-      getPendingEmail,
     ]
   );
 

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as profileApi from '../api/profile';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
 import FormInput from '../components/FormInput';
+import WorkspaceLayout from '../components/WorkspaceLayout';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationContext';
 
 const emptyProfile = {
   bio: '',
@@ -16,13 +18,13 @@ const emptyProfile = {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, updateProfile, clearSession } = useAuth();
+  const { notify } = useNotifications();
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('');
   const [details, setDetails] = useState(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +68,6 @@ export default function Profile() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
-    setSuccess('');
     setSaving(true);
 
     try {
@@ -75,7 +76,7 @@ export default function Profile() {
         avatar: avatar.trim() || null,
         profile: details,
       });
-      setSuccess('Your profile has been saved.');
+      notify('Your profile has been saved.');
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         clearSession();
@@ -89,32 +90,12 @@ export default function Profile() {
   };
 
   return (
-    <main className="relative min-h-screen p-4 sm:p-8">
-      <div className="auth-bg" aria-hidden="true">
-        <div className="auth-bg__orb auth-bg__orb--1" />
-        <div className="auth-bg__orb auth-bg__orb--2" />
-        <div className="auth-bg__orb auth-bg__orb--3" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-3xl space-y-6">
-        <header className="glass-strong flex items-center justify-between gap-4 rounded-[var(--radius-xl)] px-6 py-4">
-          <div>
-            <Link
-              to="/dashboard"
-              className="text-xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent"
-            >
-              NoteCraft
-            </Link>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Manage your account details
-            </p>
-          </div>
-          <Link to="/dashboard" className="auth-link text-sm font-medium">
-            Back to dashboard
-          </Link>
-        </header>
-
-        <section className="glass-strong space-y-6 rounded-[var(--radius-2xl)] p-6 sm:p-8">
+    <WorkspaceLayout
+      sectionLabel="Your profile"
+      description="Personalize how your account appears."
+      displayName={name}
+    >
+        <section className="glass-strong mx-auto max-w-3xl space-y-6 rounded-[var(--radius-2xl)] p-6 sm:p-8">
           <div>
             <h1 className="text-2xl font-bold">Your profile</h1>
             <p className="mt-2 text-sm text-[var(--text-muted)]">
@@ -123,7 +104,6 @@ export default function Profile() {
           </div>
 
           <Alert type="error" message={error} />
-          <Alert type="success" message={success} />
 
           {loading ? (
             <p className="py-8 text-center text-[var(--text-muted)]">
@@ -221,7 +201,6 @@ export default function Profile() {
             </form>
           )}
         </section>
-      </div>
-    </main>
+    </WorkspaceLayout>
   );
 }

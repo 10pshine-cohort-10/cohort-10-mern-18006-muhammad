@@ -7,6 +7,7 @@ export default function Button({
   disabled = false,
   className = '',
   onClick,
+  form,
 }) {
   const widthClass = fullWidth ? 'w-full' : 'w-auto';
   const sizeClass =
@@ -22,6 +23,7 @@ export default function Button({
       type={type}
       disabled={disabled}
       onClick={onClick}
+      form={form}
       className={`${base} ${variantClass} ${className}`}
     >
       {children}

@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { login, setPendingEmail } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -23,15 +23,6 @@ export default function Login() {
       await login({ email: email.trim(), password });
       navigate('/dashboard');
     } catch (err) {
-      if (
-        err.message === 'Email not verified' ||
-        /verify your email/i.test(err.message || '')
-      ) {
-        const cleanEmail = email.trim();
-        setPendingEmail(cleanEmail);
-        navigate('/verify-otp', { state: { email: cleanEmail } });
-        return;
-      }
       setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
@@ -41,7 +32,7 @@ export default function Login() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in to continue to your account"
+      subtitle="Sign in to pick up where you left off."
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <Alert type="error" message={error} />
@@ -75,14 +66,7 @@ export default function Login() {
         <p className="text-center text-sm text-[var(--text-muted)]">
           Don&apos;t have an account?{' '}
           <Link to="/register" className="auth-link font-medium">
-            Register
-          </Link>
-        </p>
-
-        <p className="text-center text-sm text-[var(--text-muted)]">
-          Need to verify email?{' '}
-          <Link to="/verify-otp" className="auth-link font-medium">
-            Enter OTP
+            Create an account
           </Link>
         </p>
       </form>
